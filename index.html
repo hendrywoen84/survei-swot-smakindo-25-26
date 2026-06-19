@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survei SWOT SMAKINDO</title>
+    <style>
+        :root { --p: #1e3a8a; --s: #f59e0b; --bg: #f3f4f6; --c: #fff; --t: #1f2937; --b: #d1d5db; --ok: #10b981; --err: #ef4444; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--t); margin: 0; line-height: 1.6; }
+        .ctn { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .hdr { background: var(--p); color: white; padding: 20px; text-align: center; border-radius: 10px 10px 0 0; }
+        .hdr h1 { margin: 0; font-size: 1.4rem; }
+        .hdr p { margin: 5px 0 0; font-size: 0.85rem; opacity: 0.9; }
+        .crd { background: var(--c); padding: 25px; border-radius: 0 0 10px 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .pg-bar { width: 100%; height: 8px; background: #e5e7eb; border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+        .pg-fill { height: 100%; background: var(--s); transition: width 0.3s; }
+        .q-blk { margin-bottom: 25px; padding-bottom: 25px; border-bottom: 1px solid #e5e7eb; }
+        .q-lbl { font-weight: 600; margin-bottom: 10px; display: block; }
+        .opt-grp { display: flex; flex-direction: column; gap: 8px; }
+        .opt-itm { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--b); border-radius: 6px; cursor: pointer; transition: 0.2s; }
+        .opt-itm:hover { background: #f9fafb; }
+        .opt-itm input { accent-color: var(--p); transform: scale(1.2); }
+        .opt-itm.sel { background: #eff6ff; border-color: var(--p); }
+        .mx-tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .mx-tbl th, .mx-tbl td { border: 1px solid var(--b); padding: 8px; text-align: center; }
+        .mx-tbl th { background: #f9fafb; }
+        .mx-tbl td:first-child { text-align: left; font-weight: 500; }
+        .mx-wrap { overflow-x: auto; }
+        input[type="text"], textarea { width: 100%; padding: 10px; border: 1px solid var(--b); border-radius: 6px; font-family: inherit; font-size: 1rem; box-sizing: border-box; }
+        textarea { min-height: 80px; resize: vertical; }
+        .btn { padding: 12px 24px; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.2s; width: 100%; margin-bottom: 10px; }
+        .btn-p { background: var(--p); color: white; }
+        .btn-s { background: #e5e7eb; color: var(--t); }
+        .btn-ok { background: var(--ok); color: white; }
+        .btn-err { background: var(--err); color: white; }
+        .nav-btn { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; }
+        .nav-btn .btn { width: auto; flex: 1; }
+        .hid { display: none; }
+        .link-box { background:#f9fafb; padding:10px; border-radius:6px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:10px; border:1px solid var(--b);}
+        .link-box span { font-size:0.75rem; color:#6b7280; word-break:break-all; flex:1; }
+    </style>
+</head>
+<body>
+<div class="ctn">
+    <div class="hdr">
+        <h1>SURVEI SWOT ANALISIS KARAKTERISTIK</h1>
+        <p>SMA Kristen Indonesia Magelang (SMAKINDO) | TP 2025/2026</p>
+    </div>
+    
+    <!-- SCREEN: DENIED (Default jika tidak ada parameter) -->
+    <div id="scr-denied" class="crd hid" style="text-align:center;">
+        <h2 style="color:var(--err);">🔒 Akses Dibatasi</h2>
+        <p>Anda tidak memiliki izin untuk mengakses segmen survei ini.</p>
+        <p style="font-size:0.9rem; color:#6b7280;">Silakan gunakan <strong>Link Khusus</strong> yang telah dibagikan oleh panitia sekolah sesuai dengan segmen Anda (Kepala Sekolah, Guru, Murid, dll).</p>
+    </div>
+
+    <!-- SCREEN: SURVEY -->
+    <div id="scr-sur" class="hid">
+        <div class="crd">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <h3 id="sur-title" style="margin:0; color:var(--p);"></h3>
+                <button class="btn btn-s" style="width:auto; padding:5px 10px; font-size:0.8rem;" onclick="goHome()">Keluar</button>
+            </div>
+            <div class="pg-bar"><div id="pg-fill" class="pg-fill"></div></div>
+            <div id="q-ctn"></div>
+            <div class="nav-btn">
+                <button id="btn-prv" class="btn btn-s" onclick="prev()">Sebelumnya</button>
+                <button id="btn-nxt" class="btn btn-p" onclick="next()">Selanjutnya</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN: FINISH -->
+    <div id="scr-fin" class="hid">
+        <div class="crd" style="text-align:center;">
+            <h2 style="color:var(--ok);">✅ Survei Selesai!</h2>
+            <p>Data Anda akan langsung dikirim dan tersimpan di Google Drive Admin.</p>
+            <button class="btn btn-ok" onclick="submitToAdmin()" style="margin-top:20px;">📤 Kirim Data ke G-Drive Admin</button>
+        </div>
+    </div>
+
+    <!-- SCREEN: DONE -->
+    <div id="scr-done" class="hid">
+        <div class="crd" style="text-align:center;">
+            <h2 style="color:var(--ok);">✅ Data Berhasil Dikirim!</h2>
+            <p>Terima kasih atas partisipasi Anda. Jawaban Anda telah tercatat.</p>
+            <p style="font-size:0.9rem; color:#6b7280;">Anda dapat menutup halaman ini.</p>
+        </div>
+    </div>
+
+    <!-- SCREEN: ADMIN LOGIN -->
+    <div id="scr-admin-login" class="hid">
+        <div class="crd">
+            <h2 style="color:var(--p);">🔒 Login Admin</h2>
+            <input type="password" id="admin-pass" placeholder="Masukkan Password Admin" style="margin-bottom:15px;">
+            <button class="btn btn-p" onclick="checkAdminPass()">Masuk</button>
+            <button class="btn btn-s" onclick="goHome()">Batal</button>
+        </div>
+    </div>
+
+    <!-- SCREEN: ADMIN DASHBOARD -->
+    <div id="scr-admin" class="hid">
+        <div class="crd">
+            <h2 style="color:var(--p);">📊 Panel Admin SMAKINDO</h2>
+            
+            <h3 style="margin-top:20px; color:var(--s);">🔗 Link Distribusi Segmen</h3>
+            <p style="font-size:0.9rem; color:#6b7280;">Bagikan link ini ke masing-masing target responden. Mereka <b>hanya</b> akan melihat survei mereka.</p>
+            <div id="link-list" style="margin-bottom:20px;"></div>
+            
+            <hr style="margin: 20px 0;">
+            
+            <h3>⚙️ Status Konfigurasi</h3>
+            <p style="font-size:0.9rem;" id="webhook-status"></p>
+            
+            <button class="btn btn-s" onclick="goHome()" style="margin-top:20px;">Keluar Panel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ==========================================
+// ⚙️ KONFIGURASI ADMIN
+// ==========================================
+const ADMIN_SETTINGS = {
+    WEBHOOK_URL: "https://script.google.com/macros/s/AKfycbwY1wGHOM8ETcChzB5XJ47pu-VhkcClsho-kA8cI3CZMYFExWAKnLFOoBWHymo3PLj6lw/exec", // Ganti dengan URL Web App
+    ADMIN_PASSWORD: "SMAKINDO2026"
+};
+
+// ==========================================
+// DATA INSTRUMEN (100% VERBATIM)
+// ==========================================
+const D = {segments: [
+{i:"ks", title:"Kepala Sekolah", time:"± 90 menit", q:[
+{i:"ks_id_1",s:"A. Identitas",t:"text",l:"Nama Kepala Sekolah"},{i:"ks_id_2",s:"A. Identitas",t:"text",l:"Masa jabatan di SMAKINDO"},{i:"ks_id_3",s:"A. Identitas",t:"text",l:"Pendidikan terakhir"},{i:"ks_id_4",s:"A. Identitas",t:"text",l:"Jumlah guru (total)"},{i:"ks_id_5",s:"A. Identitas",t:"text",l:"Jumlah murid (total)"},
+{i:"ks_s1",s:"S. Kekuatan",t:"likert",l:"Program pembiasaan ibadah harian (saat teduh, refleksi pagi, doa bersama) efektif membentuk kedisiplinan rohani murid yang dapat diamati melalui perubahan sikap nyata."},
+{i:"ks_s2",s:"S. Kekuatan",t:"matrix",l:"Nilai kekuatan karakter yang sudah terbukti diterapkan di SMAKINDO:",r:["Nilai PEDULI (kepekaan dan empati sosial murid)","Nilai KREATIF (inovasi dan ekspresi diri murid)","Nilai BERTANGGUNG JAWAB (disiplin dan integritas murid)","Nilai BERAKAR (keteguhan iman murid)","Nilai BERTUMBUH (perkembangan rohani murid)","Nilai BERBUAH (keterlibatan pelayanan murid)"],o:["1 Sangat Lemah","2 Lemah","3 Cukup","4 Kuat","5 Sangat Kuat"]},
+{i:"ks_s3",s:"S. Kekuatan",t:"likert",l:"Komposisi intake yang beragam (20% tinggi, 55% menengah, 25% rendah) justru menjadi kekuatan melalui budaya peer mentoring yang mengembangkan nilai PEDULI secara autentik."},
+{i:"ks_s4",s:"S. Kekuatan",t:"likert",l:"Sistem identifikasi bakat dan percepatan (fast-track) untuk murid intake tinggi (20%) sudah efektif menghasilkan finalis atau peraih medali di kompetisi OSN, OPSI, O2SN, FLS2N, FIKSI, dan LKS."},
+{i:"ks_s5",s:"S. Kekuatan",t:"checkbox",l:"Program kompetisi yang rekam jejaknya paling konsisten dalam 3 tahun terakhir di SMAKINDO:",o:["OSN (Olimpiade Sains Nasional)","OPSI (Olimpiade Penelitian Siswa Indonesia)","O2SN (Olimpiade Olahraga Siswa Nasional)","FLS2N / FLS3N (Festival Lomba Seni Siswa Nasional)","FIKSI (Festival Inovasi dan Kewirausahaan Siswa)","LKS (Lomba Kompetensi Siswa)"]},
+{i:"ks_s6",s:"S. Kekuatan",t:"likert",l:"Nilai tambah (value-added) yang dihasilkan sekolah — yakni kemajuan murid dari intake awal ke capaian akhir — sudah menjadi narasi keunggulan institusi yang dikomunikasikan secara konsisten kepada publik."},
+{i:"ks_s7",s:"S. Kekuatan",t:"likert",l:"Guru di SMAKINDO secara konsisten mengintegrasikan nilai-nilai iman Kristen ke dalam mata pelajaran umum, bukan hanya dalam pelajaran PAK, dibuktikan melalui rancangan pembelajaran yang ada."},
+{i:"ks_s8",s:"S. Kekuatan",t:"likert",l:"KOSP SMAKINDO sudah sepenuhnya selaras dengan Standar Isi (Permendikdasmen No. 12/2025) dan mencerminkan kekhasan sekolah Kristen berasrama dengan komposisi intake yang beragam."},
+{i:"ks_s9",s:"S. Kekuatan",t:"likert",l:"Model pembelajaran diferensiasi untuk 3 kelompok intake sudah diterapkan tanpa mengorbankan kecepatan belajar kelompok unggul maupun meninggalkan kelompok yang membutuhkan pendampingan lebih."},
+{i:"ks_s10",s:"S. Kekuatan",t:"likert",l:"Sistem penilaian formatif sudah berjalan konsisten dan hasilnya digunakan sebagai umpan balik nyata untuk perbaikan pembelajaran, bukan sekadar formalitas."},
+{i:"ks_w1",s:"W. Kelemahan",t:"likert",l:"Program pembinaan lomba (OSN, OPSI, LKS) hanya efektif menjaring murid dari intake tinggi (20%), sementara murid intake menengah (55%) yang berpotensi tidak teridentifikasi dan tidak mendapat kesempatan setara."},
+{i:"ks_w2",s:"W. Kelemahan",t:"likert",l:"Kapasitas guru pembina kompetisi (kedalaman materi, strategi pelatihan, pemahaman kisi-kisi terbaru) sudah setara dengan sekolah-sekolah kompetitor yang sering meraih juara."},
+{i:"ks_w3",s:"W. Kelemahan",t:"matrix",l:"Kecukupan fasilitas pendukung pengembangan bakat di SMAKINDO:",r:["Laboratorium sains (untuk OSN Fisika, Kimia, Biologi)","Studio seni dan perlengkapan pertunjukan (FLS2N)","Peralatan olahraga standar kompetisi (O2SN)","Studio digital/podcast/multimedia (FIKSI)","Laboratorium teknologi dan komputer (LKS, OPSI)","Ruang belajar mandiri yang kondusif di asrama"],o:["1 Sangat Lemah","2 Lemah","3 Cukup","4 Kuat","5 Sangat Kuat"]},
+{i:"ks_w4",s:"W. Kelemahan",t:"likert",l:"Terdapat kesenjangan signifikan antara dokumen kurikulum yang tersusun dan praktik pembelajaran nyata yang terjadi di kelas."},
+{i:"ks_w5",s:"W. Kelemahan",t:"likert",l:"Beban administrasi kurikulum (penyusunan ATP, modul ajar, laporan) terlalu tinggi dan menyita waktu guru yang seharusnya untuk inovasi pembelajaran."},
+{i:"ks_w6",s:"W. Kelemahan",t:"likert",l:"Beban akademik dan ekspektasi prestasi yang seragam untuk seluruh murid menyebabkan tingkat stres dan risiko burnout yang secara tidak proporsional lebih tinggi pada kelompok intake rendah (25%)."},
+{i:"ks_w7",s:"W. Kelemahan",t:"likert",l:"Sistem deteksi dini terhadap murid yang mengalami penurunan motivasi, konflik sosial di asrama, atau gejolak rohani sudah berjalan sebelum permasalahan berkembang menjadi kasus yang berdampak pada prestasi."},
+{i:"ks_w8",s:"W. Kelemahan",t:"likert",l:"Penilaian nilai karakter Peduli, Kreatif, dan Bertanggung Jawab sudah memiliki rubrik yang terstandar, konsisten antarguru, dan terdokumentasi dalam portofolio sistematis."},
+{i:"ks_w9",s:"W. Kelemahan",t:"textarea",l:"Identifikasi satu kelemahan struktural SMAKINDO yang paling sulit diatasi dalam 2 tahun ke depan. Jelaskan akar penyebabnya."},
+{i:"ks_o1",s:"O. Peluang",t:"likert",l:"Ada peluang konkret untuk membangun kemitraan dengan perguruan tinggi Kristen terkemuka yang membuka jalur fast-track, beasiswa, atau program dual credit bagi lulusan berprestasi SMAKINDO."},
+{i:"ks_o2",s:"O. Peluang",t:"likert",l:"Jaringan gereja, sinode, dan lembaga pelayanan Kristen di Magelang belum dioptimalkan secara penuh sebagai ekosistem pendukung program iman, pelatihan pelayanan sosial, dan beasiswa."},
+{i:"ks_o3",s:"O. Peluang",t:"likert",l:"Jejaring alumni SMAKINDO memiliki potensi besar sebagai mentor bakat, pembina kompetisi, donatur beasiswa, atau narasumber pembinaan iman yang belum diaktifkan secara terstruktur."},
+{i:"ks_o4",s:"O. Peluang",t:"likert",l:"Posisi Magelang di antara Yogyakarta dan Semarang merupakan peluang geografis yang dapat dimanfaatkan untuk konsorsium lomba, pertukaran guru pembina, atau kolaborasi rohani lintas sekolah Kristen regional."},
+{i:"ks_o5",s:"O. Peluang",t:"likert",l:"Perkembangan teknologi pendidikan (AI tutoring, platform kompetisi online, digitalisasi manajemen asrama) memberikan peluang nyata untuk meningkatkan efektivitas pembinaan sekolah."},
+{i:"ks_o6",s:"O. Peluang",t:"checkbox",l:"Peluang eksternal mana yang paling strategis untuk segera ditangkap SMAKINDO dalam 1–2 tahun ke depan:",o:["Program beasiswa dari sinode / yayasan gereja mitra","Kemitraan formal dengan universitas Kristen (MoU)","Akses program pemerintah yang belum dioptimalkan (BOS, hibah)","Digitalisasi manajemen sekolah dan asrama","Ekspansi rekrutmen murid berbakat dari luar Magelang","Membangun konsorsium lomba lintas sekolah Kristen Jawa Tengah"]},
+{i:"ks_t1",s:"T. Ancaman",t:"matrix",l:"Penilaian tingkat ancaman terhadap SMAKINDO dari faktor eksternal berikut:",r:["Kompetisi dari SMA negeri unggulan dan sekolah Kristen berasrama baru","Perubahan kebijakan kurikulum dan regulasi lomba yang sering berubah","Biaya asrama yang tidak terjangkau bagi keluarga intake rendah (risiko dropout)","Kesulitan merekrut dan mempertahankan guru pembina kompetisi berkualitas","Risiko insiden asrama (bullying, pelanggaran disiplin) yang dapat viral","Pergeseran iman generasi Z yang semakin kritis terhadap institusi agama","Kelelahan institusional akibat terlalu banyak target program secara bersamaan","Stigma kemampuan antara kelompok intake yang merusak kohesi asrama"],o:["1 Sangat Lemah","2 Lemah","3 Cukup","4 Kuat","5 Sangat Kuat"]},
+{i:"ks_t2",s:"T. Ancaman",t:"likert",l:"Biaya asrama yang seragam — tanpa mekanisme subsidi silang yang transparan — berpotensi mendorong keluar murid berbakat dari keluarga ekonomi lemah dan memperparah homogenitas sosial-ekonomi sekolah."},
+{i:"ks_t3",s:"T. Ancaman",t:"likert",l:"Tekanan hasil ujian dan rekam jejak kelulusan PTN mengancam untuk mengarahkan pembelajaran kembali ke model hafalan dan 'teaching to the test' yang bertentangan dengan prinsip Standar Proses 2026."},
+{i:"ks_t4",s:"T. Ancaman",t:"textarea",l:"Sebagai Kepala Sekolah, tuliskan satu keputusan strategis paling penting yang harus diambil dalam 6 bulan ke depan untuk menjamin keberlanjutan mutu dan daya saing SMAKINDO."},
+{i:"ks_t5",s:"T. Ancaman",t:"textarea",l:"Jika Anda diminta merumuskan satu kalimat positioning SMAKINDO yang membedakannya dari semua sekolah di Magelang, kalimat itu berbunyi:"}
+]},
+{i:"wk", title:"Waka Kurikulum", time:"± 60 menit", q:[
+{i:"wk_id_1",s:"A. Identitas",t:"text",l:"Nama Waka Kurikulum"},{i:"wk_id_2",s:"A. Identitas",t:"text",l:"Mata pelajaran yang diampu (jika masih mengajar)"},{i:"wk_id_3",s:"A. Identitas",t:"text",l:"Masa menjabat sebagai Waka Kurikulum di SMAKINDO"},{i:"wk_id_4",s:"A. Identitas",t:"text",l:"Latar belakang pendidikan terakhir"},
+{i:"wk_s1",s:"S. Kekuatan",t:"likert",l:"KOSP SMAKINDO sudah sepenuhnya selaras dengan Standar Isi (Permendikdasmen No. 12/2025) dan mencerminkan konteks serta kekhasan sekolah Kristen berasrama."},
+{i:"wk_s2",s:"S. Kekuatan",t:"likert",l:"Perencanaan pembelajaran guru (modul ajar / RPP) secara konsisten memuat tujuan pembelajaran, langkah pembelajaran, dan asesmen yang selaras satu sama lain."},
+{i:"wk_s3",s:"S. Kekuatan",t:"likert",l:"Muatan pendidikan agama Kristen dan nilai-nilai iman terintegrasi secara bermakna dalam kurikulum lintas mata pelajaran, bukan hanya pada mata pelajaran PAK."},
+{i:"wk_s4",s:"S. Kekuatan",t:"matrix",l:"Nilai kualitas implementasi Standar Proses di SMAKINDO saat ini:",r:["Perencanaan pembelajaran berbasis ATP dan modul ajar","Pelaksanaan pembelajaran berkesadaran, bermakna, menggembirakan","Pembelajaran diferensiasi untuk 3 kelompok intake","Pemanfaatan teknologi digital dalam pembelajaran","Refleksi pembelajaran oleh guru secara rutin","Supervisi akademik yang terstruktur"],o:["1 Sangat Lemah","2 Lemah","3 Cukup","4 Kuat","5 Sangat Kuat"]},
+{i:"wk_s5",s:"S. Kekuatan",t:"likert",l:"Sistem penilaian formatif sudah berjalan konsisten dan hasilnya digunakan sebagai umpan balik nyata untuk perbaikan pembelajaran."},
+{i:"wk_s6",s:"S. Kekuatan",t:"likert",l:"Laporan hasil belajar (rapor) murid sudah memuat informasi yang komprehensif tentang capaian belajar, karakter, dan rohani — bukan sekadar nilai angka."},
+{i:"wk_s7",s:"S. Kekuatan",t:"radio",l:"Kekuatan kurikulum SMAKINDO yang paling sulit ditiru sekolah lain:",o:["Integrasi nilai iman Kristiani dalam seluruh mata pelajaran","Diferensiasi kurikulum yang mengakomodasi heterogenitas intake murid","Program pembinaan akademik intensif berbasis asrama (evening study)","Kemitraan dengan komunitas dan lembaga eksternal untuk pembelajaran kontekstual","Sistem asesmen holistik yang mencakup aspek kognitif dan karakter"]},
+{i:"wk_w1",s:"W. Kelemahan",t:"likert",l:"Terdapat kesenjangan yang signifikan antara dokumen kurikulum yang tersusun dan praktik pembelajaran nyata di kelas."},
+{i:"wk_w2",s:"W. Kelemahan",t:"likert",l:"Guru mengalami kesulitan nyata dalam menerapkan pembelajaran diferensiasi untuk mengakomodasi murid dari 3 kelompok intake dalam satu kelas (20% tinggi, 55% menengah, 25% rendah)."},
+{i:"wk_w3",s:"W. Kelemahan",t:"likert",l:"Beban administrasi kurikulum (penyusunan ATP, modul ajar, laporan) terlalu tinggi dan menyita waktu guru yang seharusnya untuk inovasi pembelajaran."},
+{i:"wk_w4",s:"W. Kelemahan",t:"matrix",l:"Aspek implementasi kurikulum yang paling lemah di SMAKINDO:",r:["Penerapan asesmen formatif yang bermakna oleh guru","Diferensiasi konten, proses, dan produk pembelajaran","Pemanfaatan hasil asesmen untuk perbaikan pembelajaran","Kolaborasi antarguru dalam pengembangan kurikulum","Kesesuaian capaian pembelajaran dengan Standar Kompetensi Lulusan","Integrasi muatan lokal dalam kurikulum operasional"],o:["1 Sangat Lemah","2 Lemah","3 Cukup","4 Kuat","5 Sangat Kuat"]},
+{i:"wk_w5",s:"W. Kelemahan",t:"likert",l:"Program pengembangan kompetensi kurikulum guru (in-house training, workshop, KKG/MGMP) sudah berjalan terencana dan menghasilkan perubahan praktik nyata di kelas."},
+{i:"wk_w6",s:"W. Kelemahan",t:"likert",l:"Rubrik penilaian nilai karakter Peduli, Kreatif, dan Bertanggung Jawab sudah terstandar dan konsisten antarguru."},
+{i:"wk_w7",s:"W. Kelemahan",t:"textarea",l:"Jelaskan satu hambatan terbesar dalam implementasi kurikulum di SMAKINDO yang belum berhasil Anda atasi sebagai Waka Kurikulum dan usulan solusi konkretnya:"},
+{i:"wk_o1",s:"O. Peluang",t:"likert",l:"Penekanan Standar Proses 2026 pada pembelajaran 'berkesadaran, bermakna, dan menggembirakan' memberi peluang untuk merombak pendekatan pembelajaran di SMAKINDO secara lebih fundamental."},
+{i:"wk_o2",s:"O. Peluang",t:"likert",l:"SE Mendikdasmen No. 10/2026 tentang Pembelajaran Tatap Muka memberikan kerangka legitimasi bagi SMAKINDO untuk memperkuat program asrama sebagai bagian integral dari proses pendidikan."},
+{i:"wk_o3",s:"O. Peluang",t:"likert",l:"Ada peluang untuk mengembangkan muatan lokal berbasis konteks Magelang (sejarah, budaya, potensi ekonomi lokal) yang memperkaya kurikulum tanpa mengorbankan standar nasional."},
+{i:"wk_o4",s:"O. Peluang",t:"likert",l:"Model pendidikan inklusif berbasis iman SMAKINDO berpotensi menjadi referensi praktik baik (best practice) bagi sekolah Kristen lain di regional Jawa Tengah."},
+{i:"wk_o5",s:"O. Peluang",t:"radio",l:"Inovasi kurikulum yang paling potensial untuk dikembangkan di SMAKINDO dalam 1–2 tahun ke depan:",o:["Pembelajaran berbasis proyek lintas mata pelajaran (project-based learning terintegrasi nilai iman)","Kurikulum diferensiasi terstruktur untuk 3 kelompok intake murid","Pengembangan modul ajar digital interaktif berbasis konteks Kristiani","Kelas unggulan khusus untuk persiapan OSN/olimpiade","Program akselerasi literasi dan numerasi untuk intake rendah"]},
+{i:"wk_o6",s:"O. Peluang",t:"textarea",l:"Peluang pengembangan kurikulum apa yang menurut Anda belum dimanfaatkan secara optimal di SMAKINDO? Berikan alasan dan langkah konkret."},
+{i:"wk_t1",s:"T. Ancaman",t:"likert",l:"Perubahan regulasi kurikulum nasional yang terlalu sering dan cepat menyulitkan guru dan sekolah untuk membangun kontinuitas dan kedalaman implementasi."},
+{i:"wk_t2",s:"T. Ancaman",t:"likert",l:"Kesenjangan kemampuan awal murid yang sangat lebar berpotensi membuat pembelajaran tidak optimal bagi kedua kelompok ekstrem (intake tinggi kurang tertantang; intake rendah tertinggal)."},
+{i:"wk_t3",s:"T. Ancaman",t:"likert",l:"Tekanan hasil ujian dan rekam jejak kelulusan PTN mengancam untuk mengarahkan pembelajaran kembali ke model hafalan dan 'teaching to the test' yang bertentangan dengan prinsip Standar Proses 2026."},
+{i:"wk_t4",s:"T. Ancaman",t:"matrix",l:"Tingkat ancaman terhadap kualitas kurikulum SMAKINDO dari faktor berikut:",r:["Perubahan regulasi kurikulum yang tidak menentu","Kompetensi guru yang tidak merata dalam implementasi Standar Proses baru","Tekanan ujian nasional / seleksi PTN yang mendistorsi tujuan pembelajaran","Keterbatasan waktu guru akibat beban administratif","Resistensi guru terhadap perubahan pendekatan pembelajaran"],o:["1 Sangat Lemah","2 Lemah","3 Cukup","4 Kuat","5 Sangat Kuat"]},
+{i:"wk_t5",s:"T. Ancaman",t:"textarea",l:"Sebagai Waka Kurikulum, tuliskan rekomendasi konkret yang ingin Anda usulkan kepada Kepala Sekolah untuk memperkuat kualitas kurikulum SMAKINDO dalam satu tahun ke depan:"}
+]},
+{i:"wkes", title:"Waka Kesiswaan", time:"± 60 menit", q:[
+{i:"wkes_id_1",s:"A. Identitas",t:"text",l:"Nama Waka Kesiswaan"},{i:"wkes_id_2",s:"A. Identitas",t:"text",l:"Mata pelajaran yang diampu (jika masih mengajar)"},{i:"wkes_id_3",s:"A. Identitas",t:"text",l:"Masa menjabat sebagai Waka Kesiswaan di SMAKINDO"},{i:"wkes_id_4",s:"A. Identitas",t:"text",l:"Jumlah organisasi / ekstrakurikuler yang saat ini aktif"},
+{i:"wkes_s1",s:"S. Kekuatan",t:"likert",l:"Program pembinaan karakter (Peduli, Kreatif, Bertanggung Jawab) di SMAKINDO sudah terimplementasi secara nyata dalam kehidupan sehari-hari murid, bukan sekadar program seremonial."},
+{i:"wkes_s2",s:"S. Kekuatan",t:"likert",l:"Program pendalaman dan penguatan iman Kristiani (Berakar, Bertumbuh, Berbuah) terlaksana secara terencana dan menunjukkan dampak nyata pada perkembangan rohani murid."},
+{i:"wkes_s3",s:"S. Kekuatan",t:"likert",l:"Keterlibatan murid dalam kegiatan pelayanan sosial kemasyarakatan sudah menjadi budaya yang mengakar dan diminati, bukan sekadar kewajiban."},
+{i:"wkes_s4",s:"S. Kekuatan",t:"matrix",l:"Nilai efektivitas program kesiswaan berikut dalam membentuk karakter murid SMAKINDO:",r:["Kegiatan ibadah dan saat teduh rutin","Mentoring rohani personal","Program pelayanan sosial / kemasyarakatan","Kegiatan kepemimpinan murid (OSIS, MPK)","Ekstrakurikuler seni, olahraga, dan IPTEK","Kompetisi akademik dan nonakademik (OSN, O2SN, FLS2N, dll.)"],o:["1 Sangat Lemah","2 Lemah","3 Cukup","4 Kuat","5 Sangat Kuat"]},
+{i:"wkes_s5",s:"S. Kekuatan",t:"likert",l:"SMAKINDO memiliki sistem identifikasi bakat dan minat murid yang efektif untuk menyalurkan mereka ke program pembinaan prestasi yang tepat."},
+{i:"wkes_s6",s:"S. Kekuatan",t:"likert",l:"Tingkat partisipasi dan rekam jejak prestasi murid SMAKINDO dalam kompetisi nonakademik (O2SN, FLS2N, FIKSI, LKS) sudah membanggakan dan konsisten."},
+{i:"wkes_s7",s:"S. Kekuatan",t:"radio",l:"Program kesiswaan yang paling berhasil membentuk profil murid sesuai visi sekolah:",o:["Pembinaan iman terintegrasi asrama (saat teduh, ibadah, kelompok kecil)","Mentoring karakter berbasis relasi pembina-murid","Program pelayanan sosial dan misi komunitas","Pembinaan prestasi kompetisi (OSN, O2SN, FLS2N, OPSI, FIKSI)","Program kepemimpinan dan pembentukan tanggung jawab sosial"]},
+{i:"wkes_w1",s:"W. Kelemahan",t:"likert",l:"Tingkat pelanggaran tata tertib sekolah dan asrama oleh murid dalam 1 tahun terakhir menunjukkan tren yang mengkhawatirkan."},
+{i:"wkes_w2",s:"W. Kelemahan",t:"likert",l:"Sistem tata tertib dan penanganan pelanggaran murid sudah berbasis pendekatan restoratif yang mendidik, bukan sekadar hukuman."},
+{i:"wkes_w3",s:"W. Kelemahan",t:"likert",l:"Ada sejumlah murid yang mengalami masalah psikologis, sosial, atau motivasi belajar yang belum tertangani secara profesional dan memadai."},
+{i:"wkes_w4",s:"W. Kelemahan",t:"radio",l:"Masalah kesiswaan yang paling sering dan mendesak Anda tangani:",o:["Penggunaan gadget / media sosial secara melanggar aturan","Konflik antarmmurid (bullying, perundungan, perselisihan)","Murid dengan motivasi belajar rendah dan kehadiran bermasalah","Masalah adaptasi murid baru di asrama (homesick, isolasi)","Pelanggaran norma iman dan moral (sikap tidak jujur, tidak peduli)"]},
+{i:"wkes_w5",s:"W. Kelemahan",t:"matrix",l:"Kelemahan sistem kesiswaan SMAKINDO yang paling perlu ditingkatkan:",r:["Layanan bimbingan konseling yang profesional","Sistem deteksi dini masalah murid","Penegakan tata tertib yang konsisten dan adil","Keterlibatan orang tua dalam penanganan masalah murid","Koordinasi kesiswaan–asrama–guru BK","Rekam data kesiswaan yang sistematis"],o:["1 Sangat Lemah","2 Lemah","3 Cukup","4 Kuat","5 Sangat Kuat"]},
+{i:"wkes_w6",s:"W. Kelemahan",t:"textarea",l:"Tuliskan satu kasus atau pola masalah kesiswaan di SMAKINDO yang menurut Anda belum ditangani dengan pendekatan yang tepat dan perlu segera dibenahi:"},
+{i:"wkes_o1",s:"O. Peluang",t:"likert",l:"Komunitas gereja, lembaga sosial, dan pelaku usaha Kristiani di Kota Magelang merupakan mitra potensial yang belum dimaksimalkan untuk memperkaya program kesiswaan SMAKINDO."},
+{i:"wkes_o2",s:"O. Peluang",t:"likert",l:"Penguatan pendidikan karakter yang didorong oleh SE Mendikdasmen No. 10/2026 memberi legitimasi dan dukungan kebijakan yang kuat untuk program kesiswaan berbasis iman di SMAKINDO."},
+{i:"wkes_o3",s:"O. Peluang",t:"likert",l:"Potensi bakat dan minat murid SMAKINDO yang beragam belum sepenuhnya tersalurkan karena keterbatasan pilihan program dan pembina ekstrakurikuler."},
+{i:"wkes_o4",s:"O. Peluang",t:"radio",l:"Pengembangan program kesiswaan yang paling potensial untuk segera direalisasikan:",o:["Program mentoring sebaya (peer mentoring) berbasis iman","Kemitraan dengan gereja / lembaga untuk program magang pelayanan","Platform digital untuk pemantauan perkembangan karakter murid","Program kesehatan mental dan bimbingan konseling profesional","Ekspansi kompetisi yang diikuti (bidang baru: teknologi, FIKSI, LKS)"]},
+{i:"wkes_o5",s:"O. Peluang",t:"textarea",l:"Peluang pengembangan kesiswaan apa yang paling ingin Anda wujudkan di SMAKINDO jika Anda memiliki sumber daya dan dukungan yang cukup?"},
+{i:"wkes_t1",s:"T. Ancaman",t:"likert",l:"Paparan konten negatif dari media sosial dan internet merupakan ancaman nyata terhadap pembentukan karakter dan iman murid yang sedang kami upayakan di sekolah."},
+{i:"wkes_t2",s:"T. Ancaman",t:"likert",l:"Tekanan akademik dan jadwal asrama yang padat berisiko menimbulkan kelelahan (burnout) dan masalah kesehatan mental murid yang dapat memperburuk perilaku dan motivasi belajar."},
+{i:"wkes_t3",s:"T. Ancaman",t:"likert",l:"Pergeseran nilai dan gaya hidup generasi Z mengancam relevansi program pembinaan iman dan karakter yang ada di SMAKINDO jika tidak terus diperbarui pendekatannya."},
+{i:"wkes_t4",s:"T. Ancaman",t:"matrix",l:"Tingkat ancaman terhadap kualitas kesiswaan SMAKINDO:",r:["Pengaruh negatif media sosial / konten digital","Masalah kesehatan mental murid (stres, kecemasan, burnout)","Memudarnya minat generasi muda terhadap kehidupan iman","Bullying atau konflik antarmmurid yang tidak terdeteksi","Kurangnya tenaga BK profesional untuk mendampingi murid"],o:["1 Sangat Lemah","2 Lemah","3 Cukup","4 Kuat","5 Sangat Kuat"]},
+{i:"wkes_t5",s:"T. Ancaman",t:"radio",l:"Langkah paling mendesak yang perlu diambil Waka Kesiswaan untuk menghadapi ancaman di atas:",o:["Merekrut konselor profesional / psikolog paruh waktu untuk sekolah","Merancang ulang program pembinaan iman agar lebih relevan bagi Gen Z","Membangun sistem monitoring kesehatan mental murid secara digital","Memperketat dan memperbarui kebijakan penggunaan gadget di asrama","Memperkuat sistem deteksi dini masalah murid melalui jaringan guru dan pembina"]},
+{i:"wkes_t6",s:"T. Ancaman",t:"textarea",l:"Sebagai Waka Kesiswaan, tuliskan satu rekomendasi kebijakan yang menurut Anda paling mendesak untuk diputuskan pimpinan sekolah dalam semester ini:"},
+{i:"wkes_t7",s:"T. Ancaman",t:"textarea",l:"Dalam pandangan Anda, seperti apa profil ideal lulusan SMAKINDO dalam konteks nilai sekolah (Peduli, Kreatif, Bertanggung Jawab dalam Iman, Ilmu, dan Pelayanan)? Gambarkan secara konkret."}
+]},
+{i:"guru", title:"Guru & Pembina", time:"± 30 menit", q:[
+{i:"g_id_1",s:"A. Identitas",t:"text",l:"Nama (opsional)"},{i:"g_id_2",s:"A. Identitas",t:"text",l:"Mata pelajaran / bidang kompetisi yang dibina"},{i:"g_id_3",s:"A. Identitas",t:"text",l:"Masa kerja di SMAKINDO"},{i:"g_id_4",s:"A. Identitas",t:"radio",l:"Status",o:["Guru Tetap","Guru Tidak Tetap"]},{i:"g_id_5",s:"A. Identitas",t:"radio",l:"Tinggal di asrama?",o:["Ya","Tidak"]},
+{i:"g_s1",s:"S. Kekuatan",t:"likert",l:"Saya mampu merancang pembelajaran yang berkesadaran, bermakna, dan menggembirakan sesuai Standar Proses 2026."},
+{i:"g_s2",s:"S. Kekuatan",t:"likert",l:"Saya secara konsisten mengintegrasikan nilai-nilai iman Kristen (Peduli, Kreatif, Bertanggung Jawab) ke dalam pembelajaran mata pelajaran saya secara bermakna, bukan sekadar sisipan formal."},
+{i:"g_s3",s:"S. Kekuatan",t:"likert",l:"Saya memberikan keteladanan nyata dalam kehidupan sehari-hari di lingkungan sekolah dan asrama."},
+{i:"g_s4",s:"S. Kekuatan",t:"checkbox",l:"Teknik penilaian formatif yang paling sering saya gunakan untuk memantau kemajuan belajar murid:",o:["Observasi dan pengamatan langsung saat pembelajaran","Kuis dan pertanyaan lisan yang mendorong refleksi","Portofolio dan jurnal refleksi murid","Asesmen berbasis proyek atau produk nyata","Diskusi dan tanya-jawab terstruktur"]},
+{i:"g_s5",s:"S. Kekuatan",t:"likert",l:"Sistem identifikasi bakat murid di sekolah ini membantu saya mengarahkan murid ke program pengembangan atau kompetisi yang paling sesuai dengan potensi individualnya."},
+{i:"g_s6",s:"S. Kekuatan",t:"likert",l:"Murid yang saya bina untuk kompetisi (OSN/OPSI/FLS2N/O2SN/FIKSI/LKS) menunjukkan kemajuan yang terukur dari tahun ke tahun."},
+{i:"g_w1",s:"W. Kelemahan",t:"likert",l:"Saya mengalami kesulitan dalam menyelaraskan tujuan pembelajaran dengan Standar Isi dan Standar Kompetensi Lulusan yang berlaku."},
+{i:"g_w2",s:"W. Kelemahan",t:"likert",l:"Saya mengalami kesulitan nyata dalam menerapkan pembelajaran diferensiasi untuk mengakomodasi murid dengan kemampuan awal yang sangat beragam dalam satu kelas."},
+{i:"g_w3",s:"W. Kelemahan",t:"likert",l:"Beban administrasi pembelajaran (penyusunan modul ajar, laporan, portofolio) terlalu tinggi sehingga mengurangi waktu saya untuk inovasi dan pembinaan murid secara mendalam."},
+{i:"g_w4",s:"W. Kelemahan",t:"likert",l:"Rubrik penilaian nilai karakter Peduli, Kreatif, dan Bertanggung Jawab yang digunakan di sekolah sudah terstandar dan konsisten dengan guru lain."},
+{i:"g_w5",s:"W. Kelemahan",t:"checkbox",l:"Tantangan terbesar Anda dalam membina murid di SMAKINDO:",o:["Heterogenitas kemampuan murid yang sangat lebar dalam satu kelas","Murid intake rendah yang tertinggal dan berisiko burnout","Keterbatasan fasilitas dan peralatan untuk persiapan kompetisi","Kurangnya pelatihan khusus strategi kompetisi terkini","Jadwal yang padat sehingga waktu pembinaan intensif tidak cukup"]},
+{i:"g_w6",s:"W. Kelemahan",t:"textarea",l:"Satu kondisi di kelas atau asrama yang menurut Anda paling menghambat murid untuk berkembang optimal dan perlu segera dibenahi:"},
+{i:"g_o1",s:"O. Peluang",t:"likert",l:"Perubahan Standar Proses (Permendikdasmen No. 1/2026) yang menekankan prinsip berkesadaran, bermakna, dan menggembirakan memberi peluang saya untuk berinovasi dalam pembelajaran."},
+{i:"g_o2",s:"O. Peluang",t:"likert",l:"Perkembangan teknologi pendidikan (AI tutoring, platform kompetisi online, konten digital) memberikan peluang nyata untuk meningkatkan efektivitas pembinaan akademik dan bakat murid."},
+{i:"g_o3",s:"O. Peluang",t:"likert",l:"Ada komunitas bisnis, industri kreatif, atau lembaga sosial di Magelang yang potensial menjadi mitra pembelajaran kontekstual untuk persiapan FIKSI dan LKS."},
+{i:"g_o4",s:"O. Peluang",t:"checkbox",l:"Sumber daya eksternal mana yang paling potensial untuk mendukung pembelajaran di SMAKINDO?",o:["Perguruan tinggi / universitas mitra di Magelang atau sekitarnya","Gereja dan lembaga pelayanan Kristiani","Pelaku usaha dan industri lokal untuk pembelajaran kontekstual","Komunitas riset / olimpiade sains nasional","Platform digital pembelajaran (LMS, konten edukasi online)"]},
+{i:"g_o5",s:"O. Peluang",t:"radio",l:"Dukungan paling dibutuhkan agar saya dapat mengembangkan murid lebih optimal:",o:["Pelatihan diferensiasi instruksional yang praktis dan terstruktur","Pengadaan fasilitas dan peralatan kompetisi yang memadai","Waktu khusus pembinaan kompetisi di luar jam reguler","Akses ke platform pembelajaran digital berkualitas","Pelatihan strategi soal dan kisi-kisi lomba terkini"]},
+{i:"g_t1",s:"T. Ancaman",t:"likert",l:"Meningkatnya jumlah SMA negeri dan swasta unggulan di Kota Magelang berpotensi mengurangi jumlah peminat SMAKINDO."},
+{i:"g_t2",s:"T. Ancaman",t:"likert",l:"Pengaruh media sosial dan konten digital tanpa filter secara nyata mengganggu fokus belajar dan konsistensi pembentukan karakter murid yang sedang saya upayakan di kelas."},
+{i:"g_t3",s:"T. Ancaman",t:"likert",l:"Perubahan format dan kisi-kisi kompetisi (OSN, O2SN, FLS2N) yang sering berubah menyulitkan saya dalam menyiapkan strategi pembinaan yang konsisten."},
+{i:"g_t4",s:"T. Ancaman",t:"likert",l:"Saya merasakan tanda-tanda kelelahan institusional (institutional fatigue) akibat terlalu banyak target program yang harus dikejar secara bersamaan."},
+{i:"g_t5",s:"T. Ancaman",t:"radio",l:"Ancaman terbesar yang Anda rasakan terhadap keberlangsungan mutu SMAKINDO dalam 3–5 tahun ke depan:",o:["Penurunan jumlah pendaftar (daya saing rekrutmen murid baru)","Kesulitan mempertahankan guru berkualitas (retensi SDM)","Degradasi nilai dan karakter murid akibat pengaruh digital","Keterbatasan pembiayaan operasional sekolah swasta","Perubahan regulasi pendidikan yang tidak dapat diantisipasi"]},
+{i:"g_t6",s:"T. Ancaman",t:"textarea",l:"Apa satu rekomendasi yang ingin Anda sampaikan kepada pimpinan sekolah untuk meningkatkan kualitas pembelajaran dan pembinaan kompetisi di SMAKINDO?"},
+{i:"g_nps",s:"F. NPS",t:"likert",l:"Secara keseluruhan, saya merasa bangga dan puas bekerja sebagai pendidik di SMAKINDO."}
+]},
+{i:"asr", title:"Pengasuh Asrama", time:"± 30 menit", q:[
+{i:"a_id_1",s:"A. Identitas",t:"text",l:"Nama (opsional)"},{i:"a_id_2",s:"A. Identitas",t:"text",l:"Jabatan / Peran di asrama"},{i:"a_id_3",s:"A. Identitas",t:"text",l:"Lama bertugas di SMAKINDO"},{i:"a_id_4",s:"A. Identitas",t:"text",l:"Jumlah murid yang Anda dampingi"},
+{i:"a_s1",s:"S. Kekuatan",t:"likert",l:"Program pembinaan karakter di asrama (ibadah, saat teduh, refleksi, pelayanan) telah berjalan secara konsisten dan berdampak nyata pada murid."},
+{i:"a_s2",s:"S. Kekuatan",t:"matrix",l:"Nilai efektivitas program asrama dalam membentuk karakter murid:",r:["Ibadah pagi dan malam bersama","Saat teduh dan refleksi personal murid","Kelompok mentoring rohani (kelompok kecil)","Kegiatan pelayanan sosial terjadwal","Program kebersihan dan tanggung jawab asrama","Pengelolaan konflik antarmmurid secara restoratif"],o:["1 Sangat Lemah","2 Lemah","3 Cukup","4 Kuat","5 Sangat Kuat"]},
+{i:"a_s3",s:"S. Kekuatan",t:"likert",l:"Ada koordinasi yang baik antara pembina asrama dan guru di kelas dalam memantau perkembangan belajar dan karakter murid."},
+{i:"a_s4",s:"S. Kekuatan",t:"likert",l:"Saya memiliki kemampuan yang memadai untuk mendeteksi dan menangani masalah psikologis, akademik, maupun relasional murid di asrama."},
+{i:"a_s5",s:"S. Kekuatan",t:"radio",l:"Program asrama yang menurut Anda paling efektif dalam membentuk karakter murid sesuai visi sekolah:",o:["Ibadah dan saat teduh pagi / malam","Mentoring personal (pembina – murid)","Kegiatan pelayanan sosial terjadwal","Program kelompok belajar malam hari","Kegiatan fisik dan olahraga bersama"]},
+{i:"a_w1",s:"W. Kelemahan",t:"likert",l:"Beban kerja saya sebagai pembina asrama terlalu berat sehingga pendampingan individual kepada setiap murid kurang optimal."},
+{i:"a_w2",s:"W. Kelemahan",t:"likert",l:"Ada murid yang mengalami masalah psikologis, sosial, atau motivasi belajar yang membutuhkan perhatian khusus namun belum tertangani secara profesional dan memadai."},
+{i:"a_w3",s:"W. Kelemahan",t:"likert",l:"Sistem pelaporan perkembangan murid kepada orang tua sudah memberikan gambaran yang holistik, akurat, dan tepat waktu — mencakup aspek iman, akademik, dan karakter."},
+{i:"a_w4",s:"W. Kelemahan",t:"checkbox",l:"Masalah yang paling sering Anda tangani di asrama:",o:["Penggunaan gadget melanggar aturan secara sembunyi-sembunyi","Konflik dan perselisihan antarmmurid","Murid homesick atau sulit adaptasi dengan kehidupan asrama","Murid dengan motivasi belajar rendah dan sering absen kegiatan","Pelanggaran norma iman dan karakter (ketidakjujuran, ketidakpedulian)"]},
+{i:"a_w5",s:"W. Kelemahan",t:"textarea",l:"Tuliskan satu kondisi di asrama yang paling membutuhkan perhatian dan perubahan segera dari pihak pimpinan sekolah:"},
+{i:"a_o1",s:"O. Peluang",t:"likert",l:"Ada peluang untuk mengembangkan sistem pendampingan murid asrama yang lebih terstruktur dengan memanfaatkan praktik terbaik dari sekolah asrama Kristen lain."},
+{i:"a_o2",s:"O. Peluang",t:"likert",l:"Penguatan kemitraan dengan gereja dan komunitas Kristen di Magelang dapat memperkaya program rohani dan pelayanan murid di asrama secara signifikan."},
+{i:"a_o3",s:"O. Peluang",t:"likert",l:"SE Mendikdasmen No. 10/2026 memberikan legitimasi kebijakan yang kuat untuk memperkuat program asrama sebagai bagian integral dari proses pendidikan karakter."},
+{i:"a_o4",s:"O. Peluang",t:"radio",l:"Pengembangan yang paling dibutuhkan untuk meningkatkan kualitas asrama SMAKINDO:",o:["Pelatihan konseling dasar dan manajemen konflik untuk pembina","Pembaruan dan peningkatan fasilitas fisik asrama","Sistem informasi digital terintegrasi antara asrama, kelas, dan orang tua","Penambahan tenaga pembina yang lebih memadai","Program pertukaran dan studi banding dengan sekolah asrama lain"]},
+{i:"a_t1",s:"T. Ancaman",t:"likert",l:"Penggunaan gadget dan akses media sosial oleh murid di asrama (secara sembunyi-sembunyi) merupakan ancaman nyata bagi fokus belajar dan pembentukan karakter."},
+{i:"a_t2",s:"T. Ancaman",t:"likert",l:"Pergeseran keyakinan dan identitas iman generasi Z yang kritis terhadap institusi agama membuat pendekatan pembinaan rohani konvensional kehilangan relevansi bagi sebagian murid."},
+{i:"a_t3",s:"T. Ancaman",t:"likert",l:"Risiko insiden asrama (bullying, pelanggaran disiplin, konten viral) dapat merusak reputasi sekolah dan kepercayaan orang tua secara cepat di era media sosial."},
+{i:"a_t4",s:"T. Ancaman",t:"textarea",l:"Tuliskan satu rekomendasi kebijakan asrama yang menurut Anda paling mendesak untuk diputuskan oleh pimpinan sekolah saat ini:"}
+]},
+{i:"ortu", title:"Orang Tua / Wali", time:"± 20 menit", q:[
+{i:"o_id_1",s:"A. Identitas",t:"radio",l:"Hubungan",o:["Ayah","Ibu","Wali"]},{i:"o_id_2",s:"A. Identitas",t:"text",l:"Kelas putra/putri Anda"},{i:"o_id_3",s:"A. Identitas",t:"text",l:"Domisili"},{i:"o_id_4",s:"A. Identitas",t:"text",l:"Pendidikan terakhir"},
+{i:"o_s1",s:"S. Kekuatan",t:"likert",l:"Saya melihat perkembangan positif yang nyata pada karakter (lebih peduli, kreatif, bertanggung jawab) dan kedisiplinan anak saya sejak bersekolah di SMAKINDO."},
+{i:"o_s2",s:"S. Kekuatan",t:"likert",l:"Saya merasakan anak saya mendapatkan pendampingan iman dan rohani yang serius dan sungguh-sungguh di sekolah ini."},
+{i:"o_s3",s:"S. Kekuatan",t:"likert",l:"Kehidupan asrama memberikan nilai tambah yang nyata dalam membentuk kemandirian, kedisiplinan, dan kepekaan sosial anak saya."},
+{i:"o_s4",s:"S. Kekuatan",t:"likert",l:"Fasilitas sekolah dan asrama sudah memadai untuk mendukung proses belajar dan tumbuh kembang anak saya."},
+{i:"o_s5",s:"S. Kekuatan",t:"radio",l:"Alasan utama Anda memilih SMAKINDO untuk pendidikan anak:",o:["Nilai Kristiani dan pembinaan iman yang kuat dan terpercaya","Sistem asrama yang membantu pembentukan karakter dan kemandirian","Rekam jejak prestasi akademik dan kompetisi sekolah","Rekomendasi dari keluarga, jemaat, atau kenalan","Lokasi dan biaya yang sesuai dengan kemampuan keluarga"]},
+{i:"o_w1",s:"W. Kelemahan",t:"likert",l:"Laporan kemajuan belajar anak yang saya terima sudah memberikan gambaran yang lengkap dan jelas tentang perkembangannya — mencakup aspek akademik, karakter, dan rohani — bukan sekadar nilai angka."},
+{i:"o_w2",s:"W. Kelemahan",t:"likert",l:"Komunikasi antara sekolah/asrama dan orang tua berjalan lancar; saya selalu mendapatkan informasi perkembangan anak secara memadai dan tepat waktu."},
+{i:"o_w3",s:"W. Kelemahan",t:"likert",l:"Ketika anak saya mengalami masalah akademik atau pribadi di asrama, penanganan dari sekolah/pembina terasa cepat dan tepat."},
+{i:"o_w4",s:"W. Kelemahan",t:"likert",l:"Saya khawatir beban jadwal asrama dan akademik yang padat menyebabkan anak saya tidak mendapatkan cukup istirahat dan mengalami kelelahan."},
+{i:"o_w5",s:"W. Kelemahan",t:"radio",l:"Keluhan atau kekhawatiran utama Anda terkait penyelenggaraan pendidikan di SMAKINDO saat ini:",o:["Biaya pendidikan yang terasa memberatkan","Komunikasi orang tua – sekolah yang kurang intensif","Kualitas pengajaran yang belum merata antarguru","Kondisi fasilitas asrama yang perlu ditingkatkan","Anak terasa kurang istirahat karena padatnya jadwal"]},
+{i:"o_w6",s:"W. Kelemahan",t:"textarea",l:"Tuliskan satu harapan konkret Anda yang belum terpenuhi selama anak bersekolah di SMAKINDO."},
+{i:"o_o1",s:"O. Peluang",t:"likert",l:"Saya bersedia terlibat aktif sebagai mitra sekolah (pertemuan orang tua, kelas parenting, kontribusi keahlian profesi) untuk mendukung mutu pendidikan anak."},
+{i:"o_o2",s:"O. Peluang",t:"likert",l:"Saya melihat peluang besar bagi anak saya untuk mengembangkan potensi nonakademik (seni, olahraga, teknologi, pelayanan) melalui program yang ada di SMAKINDO."},
+{i:"o_o3",s:"O. Peluang",t:"radio",l:"Bentuk keterlibatan orang tua yang paling bisa Anda wujudkan untuk mendukung sekolah:",o:["Hadir dalam pertemuan orang tua minimal 2x per semester","Menjadi narasumber atau mentor sesuai keahlian profesi","Mendukung pembiayaan program pengembangan sekolah","Aktif dalam komite kelas / komite sekolah","Membantu jejaring alumni dan eksternal untuk sekolah"]},
+{i:"o_o4",s:"O. Peluang",t:"likert",l:"Saya merekomendasikan SMAKINDO kepada keluarga Kristiani lain sebagai pilihan terbaik untuk pendidikan berbasis iman dan karakter."},
+{i:"o_t1",s:"T. Ancaman",t:"likert",l:"Saya khawatir pengaruh negatif media sosial dan konten digital dapat mengikis nilai-nilai iman dan karakter yang sedang dibentuk di sekolah dan asrama."},
+{i:"o_t2",s:"T. Ancaman",t:"likert",l:"Biaya pendidikan dan asrama di SMAKINDO terasa proporsional dengan kualitas pembinaan yang diterima anak saya."},
+{i:"o_t3",s:"T. Ancaman",t:"likert",l:"Saya memperhatikan adanya sekolah lain di Magelang yang menawarkan fasilitas dan program yang semakin kompetitif dengan SMAKINDO."},
+{i:"o_t4",s:"T. Ancaman",t:"textarea",l:"Menurut Anda, apa yang harus segera dilakukan SMAKINDO agar tetap menjadi pilihan utama keluarga Kristiani di Kota Magelang dan sekitarnya?"}
+]},
+{i:"murid", title:"Murid / Peserta Didik", time:"± 20 menit", q:[
+{i:"m_id_1",s:"A. Identitas",t:"radio",l:"Kelas",o:["X","XI","XII"]},{i:"m_id_2",s:"A. Identitas",t:"text",l:"Sudah berapa tahun tinggal di asrama SMAKINDO?"},{i:"m_id_3",s:"A. Identitas",t:"text",l:"Asal kota / kabupaten"},{i:"m_id_4",s:"A. Identitas",t:"radio",l:"Jenis kelamin",o:["L","P","Tidak ingin menyebutkan"]},
+{i:"m_s1",s:"S. Kekuatan",t:"likert",l:"Cara guru mengajar di SMAKINDO membuatku lebih mudah memahami pelajaran dan termotivasi untuk belajar."},
+{i:"m_s2",s:"S. Kekuatan",t:"likert",l:"Guru di sekolah ini memberikan kesempatan yang cukup bagiku untuk bertanya, berdiskusi, dan mengekspresikan ide-ideku sendiri."},
+{i:"m_s3",s:"S. Kekuatan",t:"likert",l:"Aku mendapatkan umpan balik (feedback) yang jelas dari guru mengenai kemajuan belajarku, bukan sekadar nilai angka."},
+{i:"m_s4",s:"S. Kekuatan",t:"likert",l:"Kegiatan ibadah, saat teduh, dan refleksi di sekolah benar-benar membantu saya bertumbuh dalam iman dan mengenal Tuhan secara lebih personal."},
+{i:"m_s5",s:"S. Kekuatan",t:"likert",l:"Tinggal di asrama SMAKINDO membuatku lebih mandiri, peduli terhadap sesama, dan bertanggung jawab terhadap diri sendiri dan orang lain."},
+{i:"m_s6",s:"S. Kekuatan",t:"likert",l:"Saya aktif terlibat dalam kegiatan pelayanan sosial yang diprogramkan sekolah dan merasa kegiatan ini bermakna dan memperluas wawasan saya tentang dunia."},
+{i:"m_s7",s:"S. Kekuatan",t:"radio",l:"Kegiatan di SMAKINDO yang paling berdampak pada perkembanganmu sebagai pribadi:",o:["Saat teduh dan ibadah bersama di asrama","Kompetisi dan olimpiade akademik","Program pelayanan sosial kemasyarakatan","Ekstrakurikuler seni, olahraga, atau IPTEK","Mentoring rohani personal dengan pembina"]},
+{i:"m_w1",s:"W. Kelemahan",t:"likert",l:"Jadwal belajar dan kegiatan asrama terasa terlalu padat sehingga aku tidak punya cukup waktu untuk belajar mandiri, istirahat, atau melakukan hal yang aku sukai."},
+{i:"m_w2",s:"W. Kelemahan",t:"likert",l:"Ada pelajaran tertentu yang cara penyampaiannya masih terasa membosankan atau sulit dipahami."},
+{i:"m_w3",s:"W. Kelemahan",t:"likert",l:"Fasilitas yang disediakan sekolah (laboratorium, perpustakaan, studio, lapangan, akses internet) sudah memadai untuk mendukung pengembangan bakat dan belajarku."},
+{i:"m_w4",s:"W. Kelemahan",t:"radio",l:"Hambatan belajar terbesar yang kamu rasakan di SMAKINDO:",o:["Materi terlalu sulit karena kemampuan awalku kurang","Kelelahan fisik karena jadwal yang sangat padat","Kurangnya sarana belajar yang memadai","Kurang motivasi karena tidak tahu manfaat yang dipelajari","Merasa tertekan oleh ekspektasi prestasi yang terlalu tinggi"]},
+{i:"m_w5",s:"W. Kelemahan",t:"textarea",l:"Apa satu hal yang paling ingin kamu ubah atau perbaiki di SMAKINDO? Tuliskan dengan jujur."},
+{i:"m_o1",s:"O. Peluang",t:"likert",l:"Saya sadar ada banyak kompetisi (OSN, FLS2N, O2SN, OPSI, LKS, FIKSI) yang bisa saya ikuti untuk mengembangkan potensi saya."},
+{i:"m_o2",s:"O. Peluang",t:"likert",l:"Jaringan komunitas dan alumni SMAKINDO memberi saya peluang untuk mendapatkan bimbingan dan kesempatan yang lebih luas."},
+{i:"m_o3",s:"O. Peluang",t:"likert",l:"Saya memanfaatkan teknologi digital (aplikasi belajar, platform online, konten edukatif) secara aktif untuk mendukung pembelajaran dan pengembangan bakat saya."},
+{i:"m_o4",s:"O. Peluang",t:"radio",l:"Potensi dirimu yang paling ingin kamu kembangkan melalui program SMAKINDO:",o:["Kemampuan akademik / sains (OSN, OPSI)","Seni, musik, dan kreativitas (FLS2N, FIKSI)","Olahraga dan kepemimpinan (O2SN)","Teknologi dan vokasional (LKS)","Pelayanan sosial dan rohani"]},
+{i:"m_t1",s:"T. Ancaman",t:"likert",l:"Saya merasa godaan konten negatif di media sosial dan internet menjadi hambatan nyata bagi fokus belajar dan perkembangan imanku."},
+{i:"m_t2",s:"T. Ancaman",t:"likert",l:"Persaingan masuk perguruan tinggi yang semakin ketat membuat saya cemas tentang kesiapan akademik saya."},
+{i:"m_t3",s:"T. Ancaman",t:"likert",l:"Tekanan untuk berprestasi membuat saya mudah stres dan kurang menikmati proses belajar."},
+{i:"m_t4",s:"T. Ancaman",t:"likert",l:"Saya pernah merasa 'dikotakkan' atau diberi label berdasarkan kemampuan akademik (misalnya 'kelompok pintar' atau 'kelompok lambat') yang membuat saya tidak nyaman."},
+{i:"m_t5",s:"T. Ancaman",t:"textarea",l:"Tuliskan satu hal yang paling kamu takutkan atau cemaskan tentang masa depanmu setelah lulus dari SMAKINDO, dan bagaimana menurut kamu sekolah bisa membantu."}
+]},
+{i:"alm", title:"Alumni SMAKINDO", time:"± 20 menit", q:[
+{i:"al_id_1",s:"A. Identitas",t:"text",l:"Nama (opsional)"},{i:"al_id_2",s:"A. Identitas",t:"text",l:"Tahun lulus"},{i:"al_id_3",s:"A. Identitas",t:"radio",l:"Aktivitas saat ini",o:["Kuliah","Bekerja","Pelayanan","Lainnya"]},{i:"al_id_4",s:"A. Identitas",t:"text",l:"Nama PT / Tempat kerja (opsional)"},
+{i:"al_s1",s:"S. Kekuatan",t:"likert",l:"Nilai-nilai iman Kristen (Berakar, Bertumbuh, Berbuah) yang dibentuk selama di SMAKINDO masih relevan dan nyata saya rasakan dalam kehidupan saya saat ini setelah lulus."},
+{i:"al_s2",s:"S. Kekuatan",t:"likert",l:"Karakter yang dibentuk di SMAKINDO (Peduli, Kreatif, Bertanggung Jawab) masih menjadi fondasi yang kuat dalam menghadapi tantangan di perguruan tinggi, dunia kerja, atau pelayanan."},
+{i:"al_s3",s:"S. Kekuatan",t:"likert",l:"Pengalaman tinggal di asrama SMAKINDO memberikan keunggulan nyata dalam hal kemandirian, kedisiplinan, dan kemampuan berelasi yang saya rasakan setelah lulus."},
+{i:"al_s4",s:"S. Kekuatan",t:"likert",l:"Semangat dan keterlibatan dalam pelayanan sosial yang ditanamkan di SMAKINDO masih berlanjut dalam kehidupan saya saat ini."},
+{i:"al_s5",s:"S. Kekuatan",t:"radio",l:"Program atau pengalaman di SMAKINDO yang paling berdampak pada siapa Anda hari ini:",o:["Pembinaan iman dan rohani (saat teduh, retreat, kelompok kecil)","Kehidupan berasrama dan komunitas yang dibangun","Pembinaan kompetisi dan pengembangan prestasi","Program pelayanan sosial kemasyarakatan","Relasi mendalam dengan guru atau pembina tertentu"]},
+{i:"al_s6",s:"S. Kekuatan",t:"likert",l:"Saya merekomendasikan SMAKINDO kepada adik, keponakan, atau kenalan yang membutuhkan pendidikan berbasis iman dan karakter yang serius."},
+{i:"al_w1",s:"W. Kelemahan",t:"likert",l:"Tekanan akademik dan ekspektasi prestasi yang saya rasakan selama di SMAKINDO meninggalkan dampak negatif (stres, rasa tidak cukup baik) yang masih saya rasakan setelah lulus."},
+{i:"al_w2",s:"W. Kelemahan",t:"likert",l:"Ada bakat atau potensi saya yang tidak mendapat ruang dan dukungan yang memadai selama di SMAKINDO, sehingga baru berkembang setelah lulus."},
+{i:"al_w3",s:"W. Kelemahan",t:"likert",l:"Program iman dan rohani yang saya jalani di SMAKINDO relevan dan bermakna secara personal — bukan sekadar kewajiban formal yang dijalankan karena tuntutan sekolah."},
+{i:"al_w4",s:"W. Kelemahan",t:"textarea",l:"Apa satu hal yang Anda harap berbeda dari pengalaman Anda di SMAKINDO — sesuatu yang jika diperbaiki akan membuat perbedaan besar bagi generasi murid berikutnya?"},
+{i:"al_o1",s:"O. Peluang",t:"likert",l:"Saya bersedia dan siap berkontribusi kembali untuk SMAKINDO — sebagai mentor, pembina kompetisi, donatur beasiswa, atau narasumber pembinaan iman — jika ada mekanisme yang memudahkan keterlibatan alumni."},
+{i:"al_o2",s:"O. Peluang",t:"likert",l:"Koneksi dengan komunitas, industri, atau institusi tempat saya berada saat ini dapat menjadi jembatan peluang (magang, beasiswa, kolaborasi) bagi adik kelas di SMAKINDO."},
+{i:"al_o3",s:"O. Peluang",t:"radio",l:"Bentuk kontribusi alumni yang paling realistis bisa Anda berikan untuk SMAKINDO:",o:["Menjadi mentor akademik atau karier bagi murid aktif","Memberikan donasi atau beasiswa untuk murid kurang mampu","Menjadi narasumber kegiatan rohani atau pelayanan","Membantu promosi dan rekrutmen murid baru","Bergabung dalam asosiasi alumni yang terstruktur"]},
+{i:"al_t1",s:"T. Ancaman",t:"likert",l:"Dibandingkan teman-teman yang lulus dari sekolah lain (SMA negeri unggulan atau sekolah Kristen lain), saya merasa bekal akademik dan karakter dari SMAKINDO sudah kompetitif dan relevan."},
+{i:"al_t2",s:"T. Ancaman",t:"likert",l:"Model pendidikan berbasis iman yang diterapkan di SMAKINDO masih relevan bagi generasi muda saat ini — bukan pendekatan yang ketinggalan zaman."},
+{i:"al_t3",s:"T. Ancaman",t:"textarea",l:"Berdasarkan pengalaman hidup Anda setelah lulus, apa satu saran paling penting yang ingin Anda sampaikan kepada pimpinan SMAKINDO untuk memastikan lulusan generasi berikutnya siap menghadapi tantangan nyata?"}
+]}
+]};
+
+// ==========================================
+// APP LOGIC & STATE
+// ==========================================
+let curSeg=null, curPg=0, ans={};
+const DRAFT_KEY = 'swot_active_draft_v3';
+
+document.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const segId = urlParams.get('seg');
+    const isAdmin = urlParams.get('admin') === 'true';
+    
+    if (isAdmin) {
+        showAdminLogin();
+    } else if (segId && D.segments.find(s => s.i === segId)) {
+        startSurvey(segId);
+    } else {
+        showDenied();
+    }
+});
+
+function showDenied() {
+    hideAll();
+    document.getElementById('scr-denied').classList.remove('hid');
+}
+
+function startSurvey(id) {
+    curSeg = D.segments.find(s => s.i === id);
+    if (!curSeg) { showDenied(); return; }
+    
+    curPg = 0;
+    const draft = JSON.parse(localStorage.getItem(DRAFT_KEY));
+    if (draft && draft.segmentId === id) {
+        ans[curSeg.i] = draft.answers;
+        curPg = draft.page || 0;
+    } else {
+        ans[curSeg.i] = {};
+    }
+    
+    hideAll();
+    document.getElementById('scr-sur').classList.remove('hid');
+    document.getElementById('sur-title').innerText = curSeg.title;
+    renderQ();
+}
+
+function hideAll() {
+    ['scr-denied', 'scr-sur', 'scr-fin', 'scr-done', 'scr-admin-login', 'scr-admin'].forEach(id => {
+        document.getElementById(id).classList.add('hid');
+    });
+}
+
+function renderQ() {
+    const qs = curSeg.q, tot = qs.length;
+    document.getElementById('pg-fill').style.width = ((curPg + 1) / tot * 100) + '%';
+    const q = qs[curPg], c = document.getElementById('q-ctn'), sv = ans[curSeg.i][q.i] || '';
+    let h = `<div class="q-blk"><span style="font-size:0.8rem; color:#6b7280;">${q.s} | ${curPg + 1}/${tot}</span><label class="q-lbl">${q.l}</label>`;
+    
+    if (q.t === 'text') h += `<input type="text" value="${sv}" oninput="save(this.value)">`;
+    else if (q.t === 'textarea') h += `<textarea oninput="save(this.value)">${sv}</textarea>`;
+    else if (q.t === 'likert') {
+        h += `<div class="opt-grp">`;
+        ["1 Sangat Tidak Setuju", "2 Tidak Setuju", "3 Cukup Setuju", "4 Setuju", "5 Sangat Setuju"].forEach(o => {
+            h += `<label class="opt-itm ${sv === o ? 'sel' : ''}" onclick="selOpt(this)"><input type="radio" name="lk" value="${o}" ${sv === o ? 'checked' : ''} onchange="save(this.value)"> ${o}</label>`;
+        });
+        h += `</div>`;
+    } else if (q.t === 'radio') {
+        h += `<div class="opt-grp">`;
+        q.o.forEach(o => {
+            h += `<label class="opt-itm ${sv === o ? 'sel' : ''}" onclick="selOpt(this)"><input type="radio" name="rd_${q.i}" value="${o}" ${sv === o ? 'checked' : ''} onchange="save(this.value)"> ${o}</label>`;
+        });
+        h += `</div>`;
+    } else if (q.t === 'checkbox') {
+        const cv = sv || [];
+        h += `<div class="opt-grp">`;
+        q.o.forEach(o => {
+            const ck = cv.includes(o);
+            h += `<label class="opt-itm ${ck ? 'sel' : ''}" onclick="selOpt(this)"><input type="checkbox" value="${o}" ${ck ? 'checked' : ''} onchange="saveChk(this)"> ${o}</label>`;
+        });
+        h += `</div>`;
+    } else if (q.t === 'matrix') {
+        const mv = sv || {};
+        h += `<div class="mx-wrap"><table class="mx-tbl"><thead><tr><th style="text-align:left">Aspek</th>`;
+        q.o.forEach(o => h += `<th>${o}</th>`);
+        h += `</tr></thead><tbody>`;
+        q.r.forEach(r => {
+            h += `<tr><td>${r}</td>`;
+            q.o.forEach(o => {
+                h += `<td><input type="radio" name="mx_${r}" value="${o}" ${mv[r] === o ? 'checked' : ''} onchange="saveMx('${r.replace(/'/g, "\\'")}', this.value)"></td>`;
+            });
+            h += `</tr>`;
+        });
+        h += `</tbody></table></div>`;
+    }
+    h += `</div>`;
+    c.innerHTML = h;
+    document.getElementById('btn-prv').style.visibility = curPg === 0 ? 'hidden' : 'visible';
+    document.getElementById('btn-nxt').innerText = curPg === tot - 1 ? 'Selesai' : 'Selanjutnya';
+}
+
+function save(v) { ans[curSeg.i][curSeg.q[curPg].i] = v; saveDraftLocal(); }
+function saveDraftLocal() {
+    let name = "Tanpa Nama";
+    const idQ = curSeg.q.find(q => q.s.includes("Identitas") && q.t === "text");
+    if (idQ && ans[curSeg.i][idQ.i]) name = ans[curSeg.i][idQ.i];
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ segmentId: curSeg.i, name: name, answers: ans[curSeg.i], page: curPg }));
+}
+function saveMx(r, v) { if (!ans[curSeg.i][curSeg.q[curPg].i]) ans[curSeg.i][curSeg.q[curPg].i] = {}; ans[curSeg.i][curSeg.q[curPg].i][r] = v; saveDraftLocal(); }
+function saveChk(el) {
+    const id = curSeg.q[curPg].i;
+    if (!ans[curSeg.i][id]) ans[curSeg.i][id] = [];
+    if (el.checked) ans[curSeg.i][id].push(el.value);
+    else ans[curSeg.i][id] = ans[curSeg.i][id].filter(v => v !== el.value);
+    el.closest('.opt-itm').classList.toggle('sel', el.checked);
+    saveDraftLocal();
+}
+function selOpt(el) { if (el.querySelector('input[type="radio"]')) { el.parentElement.querySelectorAll('.opt-itm').forEach(s => s.classList.remove('sel')); el.classList.add('sel'); } }
+
+function next() {
+    if (curPg < curSeg.q.length - 1) { curPg++; renderQ(); window.scrollTo(0, 0); }
+    else { hideAll(); document.getElementById('scr-fin').classList.remove('hid'); }
+}
+function prev() { if (curPg > 0) { curPg--; renderQ(); window.scrollTo(0, 0); } }
+
+function submitToAdmin() {
+    let respondentName = "Anonim";
+    const idQ = curSeg.q.find(q => q.s.includes("Identitas") && q.t === "text");
+    if (idQ && ans[curSeg.i][idQ.i]) respondentName = ans[curSeg.i][idQ.i];
+
+    const payload = {
+        timestamp: new Date().toISOString(),
+        segmentId: curSeg.i,
+        segmentTitle: curSeg.title,
+        respondentName: respondentName,
+        answers: ans[curSeg.i]
+    };
+
+    const btn = document.querySelector('#scr-fin .btn-ok');
+    btn.innerText = "Mengirim ke G-Drive...";
+    btn.disabled = true;
+
+    if (ADMIN_SETTINGS.WEBHOOK_URL && !ADMIN_SETTINGS.WEBHOOK_URL.includes("PASTE_")) {
+        fetch(ADMIN_SETTINGS.WEBHOOK_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: JSON.stringify(payload)
+        }).then(() => {
+            localStorage.removeItem(DRAFT_KEY);
+            hideAll();
+            document.getElementById('scr-done').classList.remove('hid');
+        }).catch(() => {
+            alert("❌ Gagal mengirim. Periksa koneksi internet.");
+            btn.innerText = "Coba Kirim Ulang";
+            btn.disabled = false;
+        });
+    } else {
+        alert("⚠️ Webhook URL belum dikonfigurasi oleh Admin.");
+        btn.innerText = "Kirim Data";
+        btn.disabled = false;
+    }
+}
+
+// ==========================================
+// ADMIN PANEL LOGIC
+// ==========================================
+function showAdminLogin() {
+    hideAll();
+    document.getElementById('scr-admin-login').classList.remove('hid');
+}
+
+function checkAdminPass() {
+    if (document.getElementById('admin-pass').value === ADMIN_SETTINGS.ADMIN_PASSWORD) {
+        hideAll();
+        document.getElementById('scr-admin').classList.remove('hid');
+        renderAdminDashboard();
+    } else {
+        alert("Password salah!");
+    }
+}
+
+function renderAdminDashboard() {
+    const baseUrl = window.location.href.split('?')[0];
+    const list = document.getElementById('link-list');
+    list.innerHTML = D.segments.map(s => {
+        const url = `${baseUrl}?seg=${s.i}`;
+        return `
+            <div class="link-box">
+                <div style="flex:1; min-width:0;">
+                    <strong style="color:var(--p);">${s.title}</strong><br>
+                    <span>${url}</span>
+                </div>
+                <button class="btn btn-p" style="width:auto; padding:5px 10px; font-size:0.8rem; margin:0;" onclick="copyLink('${url}')">Salin</button>
+            </div>
+        `;
+    }).join('');
+
+    const status = document.getElementById('webhook-status');
+    if (ADMIN_SETTINGS.WEBHOOK_URL && !ADMIN_SETTINGS.WEBHOOK_URL.includes("PASTE_")) {
+        status.innerHTML = `<span style="color:var(--ok);">✅ Webhook G-Drive Terkonfigurasi.</span>`;
+    } else {
+        status.innerHTML = `<span style="color:var(--err);">❌ Webhook URL belum diisi. Data tidak akan terkirim ke G-Drive.</span>`;
+    }
+}
+
+function copyLink(url) {
+    navigator.clipboard.writeText(url).then(() => alert("Link berhasil disalin!"));
+}
+
+function goHome() {
+    document.getElementById('admin-pass').value = '';
+    showDenied();
+}
+</script>
+</body>
+</html>
